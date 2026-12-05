@@ -2,9 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dpvugerkmyjhy" path="res://assets/scripts/gameManager.gd" id="1_yot8c"]
 [ext_resource type="Texture2D" uid="uid://dfuw0k37llxmy" path="res://assets/Border.png" id="2_07fqf"]
-[ext_resource type="PackedScene" uid="uid://civmgbisij2p" path="res://assets/scenes/queue.tscn" id="3_x1kwt"]
+[ext_resource type="PackedScene" uid="uid://civmgbisij2p" path="res://assets/scenes/cueStick.tscn" id="3_x1kwt"]
 [ext_resource type="PackedScene" uid="uid://bvgx2qohvi5kd" path="res://assets/scenes/InteractionField.tscn" id="4_aufxv"]
-[ext_resource type="PackedScene" uid="uid://bvkc3pn4hqe08" path="res://assets/scenes/power_bar.tscn" id="5_5t2cw"]
 [ext_resource type="Texture2D" uid="uid://kufptjv1bokl" path="res://assets/UI/pause-nohover-nopress.svg" id="6_jd8xj"]
 [ext_resource type="Texture2D" uid="uid://dul1e2iji5ave" path="res://assets/UI/pause-nohover-press.svg" id="7_8ycl6"]
 [ext_resource type="Texture2D" uid="uid://davhx2jr0ibic" path="res://assets/UI/pause-hover-nopress.svg" id="8_fsngj"]
@@ -20,6 +19,10 @@
 [ext_resource type="Texture2D" uid="uid://c81jgmq03kift" path="res://assets/UI/leave-nohover-nopress.png" id="18_f23ex"]
 [ext_resource type="Texture2D" uid="uid://conx5y0cq0u3i" path="res://assets/UI/leave-nohover-press.png" id="19_k1gis"]
 [ext_resource type="Texture2D" uid="uid://bat4nm57xgvyt" path="res://assets/UI/leave-hover-nopress.png" id="20_7t7aj"]
+[ext_resource type="Script" uid="uid://dd7yo5otuvk6p" path="res://assets/scripts/hud.gd" id="21_hud"]
+[ext_resource type="Texture2D" uid="uid://b4qm4ku1hk1uu" path="res://assets/UI/play-nohover-nopress.svg" id="22_playn"]
+[ext_resource type="Texture2D" uid="uid://cefde5y8x14bd" path="res://assets/UI/play-nohover-press.svg" id="23_playp"]
+[ext_resource type="Texture2D" uid="uid://dmgd71xmrx3sh" path="res://assets/UI/play-hover-nopress.svg" id="24_playh"]
 
 [sub_resource type="Gradient" id="Gradient_50row"]
 offsets = PackedFloat32Array(0.08490566, 1)
@@ -46,6 +49,7 @@ gradient = SubResource("Gradient_5hrc2")
 
 [node name="gameScene" type="Node2D" unique_id=1829530168]
 script = ExtResource("1_yot8c")
+bounce_pad_amount = 0
 
 [node name="GameOverlay" type="CanvasLayer" parent="." unique_id=1033429882]
 
@@ -137,6 +141,58 @@ texture_hover = ExtResource("20_7t7aj")
 ignore_texture_size = true
 stretch_mode = 5
 
+[node name="ScoreHud" type="Control" parent="GameOverlay" unique_id=768167664]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 120.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("21_hud")
+
+[node name="PlayerScore" type="Label" parent="GameOverlay/ScoreHud" unique_id=615375171]
+layout_mode = 1
+offset_left = 40.0
+offset_top = 20.0
+offset_right = 540.0
+offset_bottom = 100.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 52
+text = "PLAYER  0"
+
+[node name="BotScore" type="Label" parent="GameOverlay/ScoreHud" unique_id=1362265257]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -540.0
+offset_top = 20.0
+offset_right = -40.0
+offset_bottom = 100.0
+grow_horizontal = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 52
+text = "BOT  0"
+horizontal_alignment = 2
+
+[node name="TargetLabel" type="Label" parent="GameOverlay/ScoreHud" unique_id=91136069]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 26.0
+offset_right = 200.0
+offset_bottom = 74.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 34
+text = "FIRST TO 2000"
+horizontal_alignment = 1
+
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1633955568]
 layer = -5
 
@@ -165,12 +221,6 @@ expand_mode = 4
 zoom = Vector2(0.3, 0.3)
 
 [node name="Queue" parent="." unique_id=1734358920 instance=ExtResource("3_x1kwt")]
-
-[node name="PowerBar" parent="." unique_id=110637102 instance=ExtResource("5_5t2cw")]
-offset_left = 126.0
-offset_top = -470.0
-offset_right = 126.0
-offset_bottom = -470.0
 
 [node name="Pockets" type="Node" parent="." unique_id=1165862890]
 
@@ -359,9 +409,8 @@ collision_layer = 3
 position = Vector2(0, -3.4969094e-07)
 shape = SubResource("RectangleShape2D_aufxv")
 
-[node name="Blockades" type="Node" parent="." unique_id=953919058]
-
 [node name="Win" type="CanvasLayer" parent="." unique_id=1430722545]
+process_mode = 3
 visible = false
 
 [node name="ColorRect" type="ColorRect" parent="Win" unique_id=1720972882]
@@ -387,6 +436,24 @@ grow_vertical = 2
 theme_override_font_sizes/font_size = 120
 text = "YOU WON!"
 
+[node name="StartAgain" type="TextureButton" parent="Win" unique_id=1910888932]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -125.0
+offset_top = 130.0
+offset_right = 125.0
+offset_bottom = 280.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("22_playn")
+texture_pressed = ExtResource("23_playp")
+texture_hover = ExtResource("24_playh")
+ignore_texture_size = true
+stretch_mode = 5
+
 [node name="Shadow" type="Sprite2D" parent="." unique_id=1930730116]
 self_modulate = Color(0, 0, 0, 0.5882353)
 z_index = -1
@@ -399,3 +466,4 @@ texture = SubResource("GradientTexture1D_c068n")
 [connection signal="pressed" from="GameOverlay/Controls/BottomControls/Restart" to="." method="_on_restart_pressed"]
 [connection signal="pressed" from="GameOverlay/Controls/BottomControls/Settings" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="GameOverlay/Controls/BottomControls/Quit" to="." method="_on_quit_pressed"]
+[connection signal="pressed" from="Win/StartAgain" to="." method="_on_win_start_pressed"]

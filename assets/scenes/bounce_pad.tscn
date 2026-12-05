@@ -1,15 +1,136 @@
 [gd_scene format=3 uid="uid://bajf53tdbklkg"]
 
-[ext_resource type="Script" uid="uid://bwcgcjfhmvqc2" path="res://assets/scripts/bounce_pad.gd" id="1_wijh8"]
 [ext_resource type="Texture2D" uid="uid://gsw51n8nd05a" path="res://assets/Boost.png" id="2_14rsg"]
 [ext_resource type="Texture2D" uid="uid://r2o3wlltmixn" path="res://assets/balls/1@10x.png" id="2_dlnjb"]
+
+[sub_resource type="GDScript" id="GDScript_14rsg"]
+script/source = "extends Node2D
+
+signal shot_taken
+
+@export var max_drag_distance: float = 500.0
+@export var hover_radius: float = 200.0
+@export var distance_from_ball: float = 800.0
+@export var power_multiplier: float = 3.5
+
+@export_group(\"Aim Line\")
+@export var min_line_length: float = 150.0
+@export var max_line_length: float = 900.0
+
+@onready var aim_line: Line2D = $AimLine
+
+var white_ball: Ball = null
+var is_active: bool = false
+var is_dragging: bool = false
+var drag_start_pos: Vector2 = Vector2.ZERO
+var drag_offset: Vector2 = Vector2.ZERO
+
+
+func _ready() -> void:
+	aim_line.top_level = true
+	aim_line.hide()
+
+
+func activate(ball: Ball) -> void:
+	white_ball = ball
+	is_active = true
+	is_dragging = false
+	show()
+	aim_line.hide()
+
+
+func deactivate() -> void:
+	is_active = false
+	is_dragging = false
+	hide()
+	aim_line.hide()
+
+
+func aim_in_direction(ball: Ball, shot_impulse: Vector2, max_bot_power: float = 1650.0) -> void:
+	if not is_instance_valid(ball) or shot_impulse == Vector2.ZERO:
+		return
+	white_ball = ball
+	is_active = false
+	show()
+
+	var shot_dir := shot_impulse.normalized()
+	global_position = white_ball.global_position - shot_dir * distance_from_ball
+	look_at(white_ball.global_position)
+	rotation_degrees += 90
+
+	var strength_ratio := clampf(shot_impulse.length() / max_bot_power, 0.0, 1.0)
+	update_aim_line(shot_dir, strength_ratio)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_active or not is_instance_valid(white_ball):
+		return
+
+	if event is InputEventMouseMotion:
+		var global_mouse_pos: Vector2 = get_global_mouse_position()
+
+		if not is_dragging and white_ball.global_position.distance_to(global_mouse_pos) < hover_radius:
+			aim_at(global_mouse_pos)
+
+		if is_dragging:
+			drag_offset = (drag_start_pos - global_mouse_pos).limit_length(max_drag_distance)
+			if drag_offset.length() > 10.0:
+				var shot_dir := drag_offset.normalized()
+				global_position = white_ball.global_position - shot_dir * (distance_from_ball + drag_offset.length() * 0.4)
+				look_at(white_ball.global_position)
+				rotation_degrees += 90
+
+				var strength_ratio := drag_offset.length() / max_drag_distance
+				update_aim_line(shot_dir, strength_ratio)
+			else:
+				aim_line.hide()
+
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			is_dragging = true
+			drag_start_pos = get_global_mouse_position()
+			drag_offset = Vector2.ZERO
+		elif is_dragging:
+			shoot()
+
+
+func aim_at(mouse_pos: Vector2) -> void:
+	var behind_dir: Vector2 = (mouse_pos - white_ball.global_position).normalized()
+	global_position = white_ball.global_position + behind_dir * distance_from_ball
+	look_at(white_ball.global_position)
+	rotation_degrees += 90
+	update_aim_line(-behind_dir, 0.25)
+
+
+func update_aim_line(direction: Vector2, strength_ratio: float) -> void:
+	if not is_instance_valid(white_ball):
+		return
+	var current_length := lerpf(min_line_length, max_line_length, strength_ratio)
+	var start_pos := white_ball.global_position
+	var end_pos := start_pos + direction.normalized() * current_length
+
+	aim_line.clear_points()
+	aim_line.add_point(start_pos)
+	aim_line.add_point(end_pos)
+	aim_line.show()
+
+func shoot() -> void:
+	is_dragging = false
+	if drag_offset.length() > 10.0:
+		white_ball.sleeping = false
+		white_ball.apply_central_impulse(drag_offset * power_multiplier)
+		deactivate()
+		shot_taken.emit()
+	else:
+		aim_line.hide()
+"
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_14rsg"]
 radius = 112.36102
 
 [node name="BouncePad" type="Area2D" unique_id=158659561]
 collision_layer = 4
-script = ExtResource("1_wijh8")
+script = SubResource("GDScript_14rsg")
 
 [node name="Shadow" type="Sprite2D" parent="." unique_id=171241699]
 unique_name_in_owner = true
